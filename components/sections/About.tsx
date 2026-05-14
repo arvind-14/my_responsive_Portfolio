@@ -1,254 +1,204 @@
 'use client'
-
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { motion } from 'framer-motion'
-import { Code2, Cpu, Globe, Layers } from 'lucide-react'
-
+import Image from 'next/image'
 gsap.registerPlugin(ScrollTrigger)
 
-const traits = [
-  {
-    icon: Code2,
-    title: 'Clean Code',
-    desc: 'Writing maintainable, scalable code is a craft I take seriously.',
-    color: '#7b6ef6',
-  },
-  {
-    icon: Globe,
-    title: 'Full Stack',
-    desc: 'From pixels to databases — I own the entire stack.',
-    color: '#4facfe',
-  },
-  {
-    icon: Cpu,
-    title: 'CS Foundations',
-    desc: 'Strong DSA and algorithms base from B.Tech at KEC Almora.',
-    color: '#00f5d4',
-  },
-  {
-    icon: Layers,
-    title: 'Always Learning',
-    desc: 'Continuously evolving through courses, projects, and research.',
-    color: '#f093fb',
-  },
+const cards = [
+  { icon: '🏗️', title: 'Distributed Systems',  desc: 'Multi-tenant SaaS, microservices, RBAC architectures serving concurrent enterprise clients.', c: '#c8ff00' },
+  { icon: '⚡', title: 'Real-Time Pipelines',  desc: 'WebSocket & MQTT fan-out ingesting live OHLC tick data — 50% latency cut on production.', c: '#3b82f6' },
+  { icon: '☁️', title: 'Cloud Infrastructure', desc: 'Led AWS→GCP migrations, Nginx SSL, Docker, CI/CD — near-zero downtime throughout.', c: '#2dd4bf' },
+  { icon: '📱', title: 'Cross-Platform Mobile', desc: 'React Native apps on App Store & Play Store: biometrics, FCM, deep-linking, purchases.', c: '#f59e0b' },
 ]
 
 export function About() {
-  const sectionRef = useRef<HTMLElement>(null)
-
+  const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.about-label',
-        { opacity: 0, x: -30 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: '.about-label', start: 'top 85%' },
-        }
-      )
-
-      gsap.fromTo(
-        '.about-heading',
-        { opacity: 0, y: 50 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: 'power3.out',
-          stagger: 0.1,
-          scrollTrigger: { trigger: '.about-heading', start: 'top 85%' },
-        }
-      )
-
-      gsap.fromTo(
-        '.about-text',
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          stagger: 0.15,
-          scrollTrigger: { trigger: '.about-text', start: 'top 85%' },
-        }
-      )
-
-      gsap.fromTo(
-        '.trait-card',
-        { opacity: 0, y: 40, scale: 0.95 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.7,
-          ease: 'power3.out',
-          stagger: 0.1,
-          scrollTrigger: { trigger: '.trait-card', start: 'top 88%' },
-        }
-      )
-    }, sectionRef)
-
+      const st = (sel: string, vars: object, trig?: string) =>
+        gsap.fromTo(sel, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: .85, ease: 'power3.out', ...vars, scrollTrigger: { trigger: trig || sel, start: 'top 88%' } })
+      st('.ab-badge', { y: 16 })
+      st('.ab-head',  { y: 50, stagger: .08 }, '.ab-head')
+      st('.ab-body',  { stagger: .12 }, '.ab-body')
+      st('.ab-card',  { y: 40, scale: .96, stagger: .09 }, '.ab-card')
+      st('.ab-img',   { x: 40 }, '.ab-img')
+    }, ref)
     return () => ctx.revert()
   }, [])
 
   return (
     <section
-      ref={sectionRef}
+      ref={ref}
       id="about"
-      className="relative py-32 md:py-40"
+      className="relative py-28 md:py-36"
       style={{ zIndex: 1 }}
     >
-      {/* Background decoration */}
       <div
-        className="absolute right-0 top-1/4 w-72 h-72 rounded-full opacity-5 blur-3xl pointer-events-none"
-        style={{ background: '#4facfe' }}
+        className="absolute left-0 top-1/4 w-72 h-72 rounded-full opacity-[.05] blur-[90px] pointer-events-none"
+        style={{ background: "#c8ff00" }}
       />
-
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="grid lg:grid-cols-12 gap-16 items-start">
-          {/* Left column */}
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="grid lg:grid-cols-12 gap-14 items-start">
+          {/* Text */}
           <div className="lg:col-span-5">
-            <div className="about-label mb-6" style={{ opacity: 0 }}>
+            <div className="ab-badge mb-7" style={{ opacity: 0 }}>
               <span className="tag">About me</span>
             </div>
-
-            <div className="space-y-2 mb-8">
-              <h2
-                className="about-heading font-display text-[clamp(2.5rem,5vw,4rem)] font-bold leading-none"
-                style={{ opacity: 0, color: 'var(--primary)' }}
-              >
-                Crafting
-              </h2>
-              <h2
-                className="about-heading font-display text-[clamp(2.5rem,5vw,4rem)] font-bold leading-none gradient-text"
-                style={{ opacity: 0 }}
-              >
-                digital reality
-              </h2>
-              <h2
-                className="about-heading font-display text-[clamp(2.5rem,5vw,4rem)] font-bold leading-none"
-                style={{ opacity: 0, color: 'rgba(255,255,255,0.25)' }}
-              >
-                from ideas.
-              </h2>
+            <div className="space-y-1 mb-7">
+              {["The engineer", "behind the", "system."].map((l, i) => (
+                <h2
+                  key={i}
+                  className={`ab-head font-head text-[clamp(2.8rem,6vw,4.8rem)] leading-[.95] tracking-wide block ${i === 1 ? "volt-text" : ""}`}
+                  style={{
+                    opacity: 0,
+                    color: i !== 1 ? "var(--bright)" : undefined,
+                  }}
+                >
+                  {l}
+                </h2>
+              ))}
             </div>
-
-            <div className="h-px w-full mb-8" style={{ background: 'rgba(255,255,255,0.06)' }} />
-
+            <div
+              className="h-px w-full mb-7"
+              style={{ background: "var(--wire)" }}
+            />
             <div className="space-y-4">
               <p
-                className="about-text font-body text-base leading-relaxed"
-                style={{ opacity: 0, color: 'rgba(255,255,255,0.5)' }}
+                className="ab-body font-body text-sm sm:text-[15px] leading-relaxed"
+                style={{ opacity: 0, color: "rgba(255,255,255,0.45)" }}
               >
-                I'm a passionate{' '}
-                <span style={{ color: 'rgba(255,255,255,0.8)' }}>Computer Science Engineer</span>{' '}
-                with a B.Tech from Bipin Tripathi Kumaon Institute of Technology (KEC) Almora.
-                My journey in tech is driven by an insatiable curiosity for building things that matter.
+                <span style={{ color: "rgba(255,255,255,0.8)" }}>
+                  Senior Software Engineer
+                </span>{" "}
+                with ~3 years building production-grade distributed systems
+                across FinTech (myforexeye), HealthTech (Holistic), eCommerce,
+                and IoT.
               </p>
               <p
-                className="about-text font-body text-base leading-relaxed"
-                style={{ opacity: 0, color: 'rgba(255,255,255,0.5)' }}
+                className="ab-body font-body text-sm sm:text-[15px] leading-relaxed"
+                style={{ opacity: 0, color: "rgba(255,255,255,0.45)" }}
               >
-                I specialize in{' '}
-                <span style={{ color: '#7b6ef6' }}>MERN stack development</span>, crafting
-                applications that balance aesthetic elegance with technical excellence. My expertise
-                spans from{' '}
-                <span style={{ color: 'rgba(255,255,255,0.8)' }}>React & Next.js</span> on the
-                frontend to{' '}
-                <span style={{ color: 'rgba(255,255,255,0.8)' }}>Node.js & Express</span> on the
-                backend.
+                Proficient in{" "}
+                <span style={{ color: "#c8ff00" }}>
+                  Node.js, React Native, PHP, AWS, GCP
+                </span>{" "}
+                and WebSocket/MQTT architectures — with end-to-end iOS and
+                Android deployment experience.
               </p>
               <p
-                className="about-text font-body text-base leading-relaxed"
-                style={{ opacity: 0, color: 'rgba(255,255,255,0.5)' }}
+                className="ab-body font-body text-sm sm:text-[15px] leading-relaxed"
+                style={{ opacity: 0, color: "rgba(255,255,255,0.45)" }}
               >
-                When I'm not writing code, I'm deepening my foundations in{' '}
-                <span style={{ color: 'rgba(255,255,255,0.8)' }}>
-                  Data Structures & Algorithms
-                </span>{' '}
-                and exploring emerging technologies through self-directed learning, webinars, and
-                workshops.
+                I don't just write code — I architect solutions that{" "}
+                <span style={{ color: "rgba(255,255,255,0.75)" }}>
+                  hold under load, reduce operational overhead, and ship with
+                  measurable impact.
+                </span>
               </p>
             </div>
-
-            <div className="mt-8 about-text" style={{ opacity: 0 }}>
+            <div
+              className="mt-8 flex flex-wrap gap-4 ab-body"
+              style={{ opacity: 0 }}
+            >
               <a
-                href="https://drive.google.com/file/d/1JWDJ6EDcyLfKjsasrHyzk1zThWMHsbuP/view"
+                href="https://drive.google.com/file/d/1UVXbQBR4EUNI_OURlUTuMjQC0irynsO4/view"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 font-mono text-sm transition-all duration-300 group"
-                style={{ color: '#7b6ef6' }}
-                onMouseEnter={(e) => gsap.to(e.currentTarget, { x: 4, duration: 0.2 })}
-                onMouseLeave={(e) => gsap.to(e.currentTarget, { x: 0, duration: 0.2 })}
+                className="font-mono text-sm flex items-center gap-1.5 group transition-all duration-200"
+                style={{ color: "var(--volt)" }}
               >
-                Download Resume
-                <span className="group-hover:translate-x-1 transition-transform duration-200">↗</span>
+                Download CV{" "}
+                <span className="group-hover:translate-x-1 transition-transform duration-200">
+                  ↗
+                </span>
+              </a>
+              <a
+                href="https://github.com/arvind-14"
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-sm transition-colors duration-200 hover:text-white"
+                style={{ color: "rgba(255,255,255,0.28)" }}
+              >
+                GitHub ↗
+              </a>
+              <a
+                href="https://www.linkedin.com/in/arvind-bhandari14/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-sm transition-colors duration-200 hover:text-white"
+                style={{ color: "rgba(255,255,255,0.28)" }}
+              >
+                LinkedIn ↗
               </a>
             </div>
           </div>
 
-          {/* Right column */}
-          <div className="lg:col-span-7">
-            <div className="grid grid-cols-2 gap-4">
-              {traits.map((trait, i) => (
+          {/* Right */}
+          <div className="lg:col-span-7 space-y-4">
+            {/* Realistic workspace image */}
+            <div
+              className="ab-img relative rounded-2xl overflow-hidden"
+              style={{
+                opacity: 0,
+                aspectRatio: "16/8",
+                border: "1px solid var(--wire)",
+              }}
+            >
+              <Image
+                src="https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=900&q=80&auto=format&fit=crop"
+                alt="Backend engineering workspace with multiple monitors"
+                fill
+                className="object-cover"
+                style={{ filter: "brightness(.75) saturate(0.8)" }}
+                sizes="700px"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(135deg, rgba(200,255,0,0.05), transparent 50%)",
+                }}
+              />
+              <div className="absolute bottom-3 left-3">
+                <span className="tag text-[9px]">
+                  🖥 Engineering environment
+                </span>
+              </div>
+            </div>
+            {/* Cards 2x2 */}
+            <div className="grid grid-cols-2 gap-3">
+              {cards.map((c) => (
                 <div
-                  key={trait.title}
-                  className="trait-card glass glass-hover rounded-2xl p-6 group"
+                  key={c.title}
+                  className="ab-card glass glass-hover rounded-xl p-4 group cursor-default"
                   style={{ opacity: 0 }}
-                  onMouseEnter={(e) => gsap.to(e.currentTarget, { y: -4, duration: 0.3 })}
-                  onMouseLeave={(e) => gsap.to(e.currentTarget, { y: 0, duration: 0.3 })}
+                  onMouseEnter={(e) =>
+                    gsap.to(e.currentTarget, { y: -3, duration: 0.22 })
+                  }
+                  onMouseLeave={(e) =>
+                    gsap.to(e.currentTarget, { y: 0, duration: 0.22 })
+                  }
                 >
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
-                    style={{ background: `${trait.color}15`, border: `1px solid ${trait.color}30` }}
+                  <div className="text-xl mb-2">{c.icon}</div>
+                  <p
+                    className="font-body font-semibold text-sm mb-1"
+                    style={{ color: "rgba(255,255,255,0.8)" }}
                   >
-                    <trait.icon size={18} style={{ color: trait.color }} />
-                  </div>
-                  <h3 className="font-display font-semibold text-base mb-2" style={{ color: 'var(--primary)' }}>
-                    {trait.title}
-                  </h3>
-                  <p className="font-body text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                    {trait.desc}
+                    {c.title}
+                  </p>
+                  <p
+                    className="font-body text-xs leading-relaxed"
+                    style={{ color: "rgba(255,255,255,0.38)" }}
+                  >
+                    {c.desc}
                   </p>
                 </div>
               ))}
-            </div>
-
-            {/* Education timeline snippet */}
-            <div className="mt-6 glass rounded-2xl p-6" style={{ opacity: 1 }}>
-              <p className="font-mono text-xs text-white/30 uppercase tracking-widest mb-4">
-                Education
-              </p>
-              <div className="space-y-3">
-                {[
-                  { year: '2019–2023', degree: 'B.Tech Computer Science Engineering', inst: 'KEC Almora — 70%' },
-                  { year: '2016–2018', degree: 'Intermediate (PCM)', inst: 'New Beersheba School — 90%' },
-                  { year: '2004–2016', degree: 'Matriculation', inst: 'New Beersheba School — 95%' },
-                ].map((edu) => (
-                  <div key={edu.year} className="flex gap-4 items-start">
-                    <span className="font-mono text-xs shrink-0 mt-0.5" style={{ color: 'var(--accent)', minWidth: '72px' }}>
-                      {edu.year}
-                    </span>
-                    <div>
-                      <p className="font-body text-sm font-medium" style={{ color: 'rgba(255,255,255,0.7)' }}>
-                        {edu.degree}
-                      </p>
-                      <p className="font-mono text-xs" style={{ color: 'rgba(255,255,255,0.3)' }}>
-                        {edu.inst}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-  )
+  );
 }

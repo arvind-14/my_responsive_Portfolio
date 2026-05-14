@@ -1,330 +1,163 @@
 'use client'
-
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ExternalLink, Github, ArrowUpRight } from 'lucide-react'
-
+import { AnimatePresence, motion } from 'framer-motion'
+import Image from 'next/image'
 gsap.registerPlugin(ScrollTrigger)
 
 const projects = [
   {
-    id: 1,
-    title: 'Netphliix Clone',
-    subtitle: 'Movie Streaming Platform',
-    desc: 'A full-featured movie streaming platform built with the MERN stack. Features user authentication, dynamic movie browsing, search functionality, and a responsive design that mirrors the Netflix experience with lightning-fast navigation.',
-    longDesc:
-      'Built from scratch with React on the frontend, Node.js + Express on the backend, and MongoDB for data persistence. Implements JWT authentication, protected routes, dynamic content loading, and a custom video player. Deployed on Vercel with CI/CD pipeline.',
-    tags: ['React', 'Node.js', 'MongoDB', 'Express', 'JWT', 'REST API'],
-    live: 'https://netphliix-clone.vercel.app/',
-    code: 'https://github.com/arvind-14/netphliix-clone',
-    num: '01',
-    accent: '#7b6ef6',
-    gradient: 'from-[#7b6ef620] to-[#4facfe10]',
-    featured: true,
+    num: '01', title: 'FB Helpdesk', sub: 'Real-Time Facebook Inbox Platform',
+    desc: 'Multi-tenant real-time Facebook inbox for high-volume eCommerce operators. Facebook SDK OAuth, Firestore message threading, Socket.IO live agent-push, unified dashboard across multiple business pages.',
+    impact: 'Sub-100ms message delivery across concurrent live-chat sessions.',
+    tags: ['Next.js','Facebook Graph API','Firebase','Socket.IO','Multi-tenant','Firestore'],
+    img: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80&auto=format&fit=crop',
+    color: '#c8ff00', live: '#', code: 'https://github.com/arvind-14',
   },
   {
-    id: 2,
-    title: 'Notes Keeper',
-    subtitle: 'Dynamic Note-Taking App',
-    desc: 'A dynamic, user-friendly note-keeping application built with React and JavaScript. Empowers users to effortlessly create, edit, and delete notes with a clean, intuitive interface.',
-    longDesc:
-      'Developed with React hooks for state management, local persistence for data retention, and a responsive layout that works seamlessly across all devices. Features smooth animations, drag-to-delete, and color-coded note organization.',
-    tags: ['React', 'JavaScript', 'CSS Modules', 'Local Storage'],
-    live: 'https://notess-keeper-app.vercel.app/',
-    code: 'https://github.com/arvind-14/Keeper_App_reactJS',
-    num: '02',
-    accent: '#4facfe',
-    gradient: 'from-[#4facfe20] to-[#00f5d410]',
-    featured: true,
+    num: '02', title: 'Myforexeye Platform', sub: 'High-Frequency Forex Data System',
+    desc: 'PHP REST APIs, Node.js backend, Angular frontend with dual-layer WebSocket pipelines ingesting live OHLC tick data. Heap-resident in-memory data structures eliminating DB round-trips on critical paths.',
+    impact: '~50% reduction in server-side computation latency on a live production forex platform.',
+    tags: ['PHP','Node.js','Angular','WebSocket','React Native','Redis','AWS','GCP'],
+    img: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80&auto=format&fit=crop',
+    color: '#3b82f6', live: '#', code: 'https://github.com/arvind-14',
   },
   {
-    id: 3,
-    title: 'Portfolio v1',
-    subtitle: 'Responsive Developer Portfolio',
-    desc: 'A visually engaging, fully responsive portfolio website showcasing professional identity and project work. Built with Next.js and CSS Modules with a focus on performance and accessibility.',
-    longDesc:
-      'Crafted with Next.js for optimal performance, EmailJS for contact form integration, responsive media queries for all screen sizes, and a custom design system. Features smooth scrolling, animated sections, and project showcases.',
-    tags: ['Next.js', 'React', 'CSS Modules', 'EmailJS', 'Responsive'],
-    live: 'https://arvind14-portfolio.vercel.app/',
-    code: 'https://github.com/arvind-14/my_responsive_Portfolio',
-    num: '03',
-    accent: '#00f5d4',
-    gradient: 'from-[#00f5d420] to-[#7b6ef610]',
-    featured: true,
+    num: '03', title: 'IoT Fuel-Theft Detection', sub: 'Industrial Tank Monitoring System',
+    desc: 'MQTT sensor networks tracking tilt angle, lid-open events, and GPS in real time across industrial tanks. Multi-sensor stream fusion with geo-fence exclusion zones to eliminate false positives.',
+    impact: '~80% improvement in detection accuracy, drastically reducing industrial revenue leakage.',
+    tags: ['MQTT','Node.js','MongoDB','WebSocket','GPS','IoT','GCP','Real-time'],
+    img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80&auto=format&fit=crop',
+    color: '#2dd4bf', live: '#', code: 'https://github.com/arvind-14',
+  },
+  {
+    num: '04', title: 'Car Dealership App', sub: 'End-to-End Vehicle Commerce Platform',
+    desc: 'Vehicle listing, booking, and service-scheduling platform with RESTful APIs, MongoDB inventory management, and JWT role-separated auth for customers, agents, and managers.',
+    impact: 'Streamlined end-to-end vehicle commerce with 3-tier role-based access control.',
+    tags: ['React','Node.js','Express.js','MongoDB','JWT','REST API'],
+    img: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80&auto=format&fit=crop',
+    color: '#f59e0b', live: 'https://netphliix-clone.vercel.app/', code: 'https://github.com/arvind-14',
+  },
+  {
+    num: '05', title: 'Movie Streaming Platform', sub: 'Full-Stack MERN Streaming App',
+    desc: 'Next.js SSR/ISR streaming application with Firebase Auth, Realtime Database, external metadata API integration, and CDN-optimised poster delivery. Full Netflix-grade features.',
+    impact: '90+ Lighthouse score on production Vercel deployment.',
+    tags: ['Next.js','Firebase','MERN','SSR','ISR','CDN','React'],
+    img: 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=800&q=80&auto=format&fit=crop',
+    color: '#e879f9', live: 'https://netphliix-clone.vercel.app/', code: 'https://github.com/arvind-14/netphliix-clone',
   },
 ]
 
 export function Projects() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const [activeProject, setActiveProject] = useState<number | null>(null)
+  const ref = useRef<HTMLElement>(null)
+  const [active, setActive] = useState<number | null>(null)
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.proj-label',
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1, y: 0, duration: 0.8,
-          scrollTrigger: { trigger: '.proj-label', start: 'top 88%' },
-        }
-      )
-      gsap.fromTo(
-        '.proj-heading',
-        { opacity: 0, y: 50 },
-        {
-          opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1,
-          scrollTrigger: { trigger: '.proj-heading', start: 'top 88%' },
-        }
-      )
-      gsap.fromTo(
-        '.proj-card',
-        { opacity: 0, y: 60 },
-        {
-          opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.15,
-          scrollTrigger: { trigger: '.proj-card', start: 'top 90%' },
-        }
-      )
-    }, sectionRef)
+      gsap.fromTo('.pr-badge', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .8, scrollTrigger: { trigger: '.pr-badge', start: 'top 88%' } })
+      gsap.fromTo('.pr-head',  { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: .95, ease: 'power3.out', stagger: .09, scrollTrigger: { trigger: '.pr-head', start: 'top 88%' } })
+      gsap.fromTo('.pr-card',  { opacity: 0, y: 56 }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', stagger: .12, scrollTrigger: { trigger: '.pr-card', start: 'top 90%' } })
+    }, ref)
     return () => ctx.revert()
   }, [])
 
   return (
-    <section ref={sectionRef} id="projects" className="relative py-32 md:py-40" style={{ zIndex: 1 }}>
-      <div className="absolute right-0 bottom-1/4 w-80 h-80 rounded-full opacity-5 blur-3xl pointer-events-none"
-        style={{ background: '#7b6ef6' }} />
-
-      <div className="max-w-6xl mx-auto px-6">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20">
+    <section ref={ref} id="projects" className="relative py-28 md:py-36" style={{ zIndex: 1 }}>
+      <div className="absolute left-0 bottom-1/4 w-80 h-80 rounded-full opacity-[.05] blur-[90px] pointer-events-none" style={{ background: '#c8ff00' }} />
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="pr-badge mb-6" style={{ opacity: 0 }}><span className="tag">Selected Projects</span></div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
           <div>
-            <div className="proj-label mb-6" style={{ opacity: 0 }}>
-              <span className="tag">Selected Work</span>
-            </div>
-            <h2 className="proj-heading font-display text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight"
-              style={{ opacity: 0, color: 'var(--primary)' }}>
-              Projects that<br />
-              <span className="gradient-text">define my craft.</span>
-            </h2>
+            {["Systems I've", 'built & shipped.'].map((l, i) => (
+              <h2 key={i} className={`pr-head font-head text-[clamp(2.8rem,6vw,4.8rem)] leading-[.95] tracking-wide block ${i===1?'volt-text':''}`}
+                style={{ opacity: 0, color: i !== 1 ? 'var(--bright)' : undefined }}>{l}</h2>
+            ))}
           </div>
-          <p className="proj-heading font-body text-sm max-w-xs" style={{ opacity: 0, color: 'rgba(255,255,255,0.35)' }}>
-            Each project is a unique challenge — a problem solved, a skill sharpened, a story built in code.
+          <p className="pr-head font-body text-sm max-w-xs" style={{ opacity: 0, color: 'rgba(255,255,255,0.32)' }}>
+            Each project is a real engineering challenge — solved, shipped, and measured by impact.
           </p>
         </div>
-
-        {/* Projects list */}
-        <div className="space-y-6">
-          {projects.map((project, i) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={i}
-              isActive={activeProject === project.id}
-              onToggle={() => setActiveProject(activeProject === project.id ? null : project.id)}
-            />
+        <div className="space-y-4">
+          {projects.map((p, i) => (
+            <ProjCard key={p.num} p={p} open={active === i} toggle={() => setActive(active === i ? null : i)} />
           ))}
-        </div>
-
-        {/* GitHub CTA */}
-        <div className="mt-16 text-center proj-label" style={{ opacity: 0 }}>
-          <a
-            href="https://github.com/arvind-14"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 font-body text-sm transition-all duration-300 group"
-            style={{ color: 'rgba(255,255,255,0.4)' }}
-            onMouseEnter={(e) => {
-              gsap.to(e.currentTarget, { color: '#e2e2f0', duration: 0.2 })
-            }}
-            onMouseLeave={(e) => {
-              gsap.to(e.currentTarget, { color: 'rgba(255,255,255,0.4)', duration: 0.2 })
-            }}
-          >
-            <Github size={16} />
-            View all projects on GitHub
-            <ArrowUpRight size={14} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-          </a>
         </div>
       </div>
     </section>
   )
 }
 
-function ProjectCard({
-  project,
-  index,
-  isActive,
-  onToggle,
-}: {
-  project: (typeof projects)[0]
-  index: number
-  isActive: boolean
-  onToggle: () => void
-}) {
+function ProjCard({ p, open, toggle }: { p: typeof projects[0]; open: boolean; toggle: () => void }) {
   return (
-    <div
-      className="proj-card glass rounded-2xl overflow-hidden group cursor-pointer"
-      style={{ opacity: 0, border: `1px solid rgba(255,255,255,0.06)` }}
-      onClick={onToggle}
-      onMouseEnter={(e) => {
-        if (!isActive) gsap.to(e.currentTarget, { borderColor: `${project.accent}30`, duration: 0.3 })
-      }}
-      onMouseLeave={(e) => {
-        if (!isActive) gsap.to(e.currentTarget, { borderColor: 'rgba(255,255,255,0.06)', duration: 0.3 })
-      }}
-    >
-      {/* Header row */}
-      <div className="flex items-center justify-between p-6 md:p-8">
-        <div className="flex items-center gap-6">
-          <span className="font-mono text-xs hidden md:block" style={{ color: `${project.accent}60` }}>
-            {project.num}
-          </span>
-          <div
-            className="h-8 w-px hidden md:block"
-            style={{ background: 'rgba(255,255,255,0.06)' }}
-          />
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <h3
-                className="font-display font-bold text-lg md:text-2xl transition-colors duration-300"
-                style={{ color: isActive ? project.accent : 'rgba(255,255,255,0.85)' }}
-              >
-                {project.title}
-              </h3>
-              <span
-                className="hidden md:inline font-mono text-xs px-2 py-0.5 rounded-full"
-                style={{
-                  background: `${project.accent}15`,
-                  border: `1px solid ${project.accent}25`,
-                  color: project.accent,
-                }}
-              >
-                {project.subtitle}
-              </span>
-            </div>
-            <p className="font-body text-sm md:hidden" style={{ color: 'rgba(255,255,255,0.35)' }}>
-              {project.subtitle}
-            </p>
+    <div className="pr-card glass rounded-2xl overflow-hidden cursor-pointer"
+      style={{ opacity: 0, border: `1px solid ${open ? p.color + '25' : 'var(--wire)'}`, transition: 'border-color .25s' }}
+      onClick={toggle}
+      onMouseEnter={e => { if (!open) (e.currentTarget as HTMLElement).style.borderColor = p.color + '20' }}
+      onMouseLeave={e => { if (!open) (e.currentTarget as HTMLElement).style.borderColor = 'var(--wire)' }}>
+      <div className="flex items-center gap-4 sm:gap-6 p-4 sm:p-6">
+        <span className="font-mono text-xs shrink-0 hidden sm:block" style={{ color: `${p.color}55`, minWidth: '24px' }}>{p.num}</span>
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-0.5">
+            <h3 className="font-body font-bold text-base sm:text-xl" style={{ color: open ? p.color : 'rgba(255,255,255,0.85)', transition: 'color .2s' }}>{p.title}</h3>
+            <span className="font-mono text-[9px] px-2 py-0.5 rounded-full hidden sm:inline"
+              style={{ background: `${p.color}12`, border: `1px solid ${p.color}22`, color: p.color }}>{p.sub}</span>
           </div>
+          <p className="font-body text-xs sm:hidden" style={{ color: 'rgba(255,255,255,0.35)' }}>{p.sub}</p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <div className="hidden md:flex gap-2">
-            {project.tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="font-mono text-[10px] px-2 py-1 rounded-lg"
-                style={{
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  color: 'rgba(255,255,255,0.35)',
-                }}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-          <motion.div
-            animate={{ rotate: isActive ? 45 : 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-            style={{
-              background: isActive ? `${project.accent}20` : 'rgba(255,255,255,0.04)',
-              border: `1px solid ${isActive ? project.accent + '40' : 'rgba(255,255,255,0.07)'}`,
-              color: isActive ? project.accent : 'rgba(255,255,255,0.4)',
-            }}
-          >
-            <ArrowUpRight size={14} />
-          </motion.div>
+        <div className="hidden md:flex gap-2 shrink-0">
+          {p.tags.slice(0, 3).map(t => (
+            <span key={t} className="font-mono text-[9px] px-2 py-1 rounded-lg"
+              style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--wire)', color: 'rgba(255,255,255,0.35)' }}>{t}</span>
+          ))}
         </div>
+        <motion.div animate={{ rotate: open ? 45 : 0 }} transition={{ duration: .28, ease: [.16,1,.3,1] }}
+          className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+          style={{ background: open ? `${p.color}15` : 'rgba(255,255,255,0.04)', border: `1px solid ${open ? p.color+'35' : 'var(--wire)'}`, color: open ? p.color : 'rgba(255,255,255,0.4)' }}>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          </svg>
+        </motion.div>
       </div>
-
-      {/* Expanded content */}
       <AnimatePresence>
-        {isActive && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden"
-          >
-            <div
-              className="mx-6 md:mx-8 mb-8 rounded-2xl p-6"
-              style={{
-                background: `linear-gradient(135deg, ${project.accent}08, transparent)`,
-                border: `1px solid ${project.accent}15`,
-              }}
-            >
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <p className="font-body text-sm leading-relaxed mb-4" style={{ color: 'rgba(255,255,255,0.6)' }}>
-                    {project.longDesc}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="font-mono text-[10px] px-2.5 py-1 rounded-lg"
-                        style={{
-                          background: `${project.accent}10`,
-                          border: `1px solid ${project.accent}25`,
-                          color: project.accent,
-                        }}
-                      >
-                        {tag}
-                      </span>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: .38, ease: [.16,1,.3,1] }} className="overflow-hidden">
+            <div className="mx-4 sm:mx-6 mb-5 rounded-2xl overflow-hidden"
+              style={{ background: `linear-gradient(135deg,${p.color}07,rgba(255,255,255,0.02))`, border: `1px solid ${p.color}14` }}>
+              <div className="grid md:grid-cols-5 gap-0">
+                <div className="md:col-span-2 relative h-48 md:h-full min-h-[160px]">
+                  <Image src={p.img} alt={p.title} fill className="object-cover" sizes="400px"
+                    style={{ filter: 'grayscale(15%) brightness(.78)' }} />
+                  <div className="absolute inset-0" style={{ background: `linear-gradient(135deg,${p.color}14,transparent)` }} />
+                </div>
+                <div className="md:col-span-3 p-5 sm:p-6">
+                  <p className="font-body text-sm leading-relaxed mb-4" style={{ color: 'rgba(255,255,255,0.55)' }}>{p.desc}</p>
+                  <div className="flex items-start gap-2.5 mb-5 p-3 rounded-xl"
+                    style={{ background: `${p.color}0a`, border: `1px solid ${p.color}1a` }}>
+                    <span style={{ color: p.color }}>↑</span>
+                    <p className="font-body text-sm font-semibold" style={{ color: `${p.color}cc` }}>{p.impact}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mb-5">
+                    {p.tags.map(t => (
+                      <span key={t} className="font-mono text-[9px] px-2 py-1 rounded-lg"
+                        style={{ background: `${p.color}0d`, border: `1px solid ${p.color}22`, color: p.color }}>{t}</span>
                     ))}
                   </div>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  {/* Visual placeholder */}
-                  <div
-                    className="h-32 rounded-xl flex items-center justify-center mb-2"
-                    style={{
-                      background: `linear-gradient(135deg, ${project.accent}15, transparent)`,
-                      border: `1px solid ${project.accent}20`,
-                    }}
-                  >
-                    <div className="text-center">
-                      <div className="font-display text-3xl font-bold gradient-text mb-1">{project.num}</div>
-                      <div className="font-mono text-xs" style={{ color: 'rgba(255,255,255,0.3)' }}>
-                        {project.subtitle}
-                      </div>
-                    </div>
-                  </div>
-
                   <div className="flex gap-3">
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-body text-sm font-medium transition-all duration-300"
-                      style={{
-                        background: `linear-gradient(135deg, ${project.accent}, ${project.accent}aa)`,
-                        color: 'white',
-                      }}
-                      onMouseEnter={(e) => gsap.to(e.currentTarget, { scale: 1.03, duration: 0.2 })}
-                      onMouseLeave={(e) => gsap.to(e.currentTarget, { scale: 1, duration: 0.2 })}
-                    >
-                      <ExternalLink size={14} />
-                      Live Demo
-                    </a>
-                    <a
-                      href={project.code}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-body text-sm font-medium glass glass-hover transition-all duration-300"
-                      style={{ color: 'rgba(255,255,255,0.6)' }}
-                      onMouseEnter={(e) => gsap.to(e.currentTarget, { scale: 1.03, duration: 0.2 })}
-                      onMouseLeave={(e) => gsap.to(e.currentTarget, { scale: 1, duration: 0.2 })}
-                    >
-                      <Github size={14} />
-                      Source
+                    {p.live !== '#' && (
+                      <a href={p.live} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
+                        className="flex-1 py-2.5 rounded-xl font-body font-bold text-sm text-center transition-all duration-200"
+                        style={{ background: p.color, color: '#06060a' }}
+                        onMouseEnter={e => gsap.to(e.currentTarget, { scale: 1.03, duration: .15 })}
+                        onMouseLeave={e => gsap.to(e.currentTarget, { scale: 1, duration: .15 })}>
+                        Live Demo ↗
+                      </a>
+                    )}
+                    <a href={p.code} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
+                      className="flex-1 py-2.5 rounded-xl font-body font-bold text-sm text-center glass glass-hover transition-all duration-200"
+                      style={{ color: 'rgba(255,255,255,0.55)' }}>
+                      Source Code
                     </a>
                   </div>
                 </div>

@@ -1,269 +1,154 @@
 'use client'
-
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { motion } from 'framer-motion'
-import { Send, Github, Linkedin, Mail, MapPin, CheckCircle, Loader2 } from 'lucide-react'
 import emailjs from '@emailjs/browser'
-
 gsap.registerPlugin(ScrollTrigger)
 
-const contactLinks = [
-  {
-    icon: Mail,
-    label: 'Email',
-    value: 'arvindbhandari123456@gmail.com',
-    href: 'mailto:arvindbhandari123456@gmail.com',
-    color: '#7b6ef6',
-  },
-  {
-    icon: Github,
-    label: 'GitHub',
-    value: 'github.com/arvind-14',
-    href: 'https://github.com/arvind-14',
-    color: '#4facfe',
-  },
-  {
-    icon: Linkedin,
-    label: 'LinkedIn',
-    value: 'Connect with me',
-    href: 'https://linkedin.com/in/arvind-bhandari',
-    color: '#00f5d4',
-  },
-  {
-    icon: MapPin,
-    label: 'Location',
-    value: 'Pithoragarh, Uttarakhand, India',
-    href: '#',
-    color: '#f093fb',
-  },
+const links = [
+  { icon: '✉', label: 'Email',    val: 'me@arvindbhandari.com',             href: 'mailto:me@arvindbhandari.com',              c: '#c8ff00' },
+  { icon: '💼', label: 'LinkedIn', val: 'linkedin.com/in/arvind-bhandari14', href: 'https://www.linkedin.com/in/arvind-bhandari14/', c: '#3b82f6' },
+  { icon: '🐙', label: 'GitHub',   val: 'github.com/arvind-14',              href: 'https://github.com/arvind-14',              c: '#2dd4bf' },
+  { icon: '📞', label: 'Phone',    val: '+91 8755200947',                    href: 'tel:+918755200947',                         c: '#f59e0b' },
+  { icon: '📍', label: 'Location', val: 'Delhi, India',                      href: '#',                                         c: '#e879f9' },
 ]
 
 export function Contact() {
-  const sectionRef = useRef<HTMLElement>(null)
+  const ref     = useRef<HTMLElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ok' | 'err'>('idle')
+  const [form, setForm] = useState({ name: '', email: '', message: '' })
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.contact-label',
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.8, scrollTrigger: { trigger: '.contact-label', start: 'top 88%' } }
-      )
-      gsap.fromTo(
-        '.contact-heading',
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: '.contact-heading', start: 'top 88%' } }
-      )
-      gsap.fromTo(
-        '.contact-link',
-        { opacity: 0, x: -30 },
-        { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: '.contact-link', start: 'top 88%' } }
-      )
-      gsap.fromTo(
-        '.contact-form',
-        { opacity: 0, x: 40 },
-        { opacity: 1, x: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.contact-form', start: 'top 88%' } }
-      )
-    }, sectionRef)
+      gsap.fromTo('.ct-badge', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .8, scrollTrigger: { trigger: '.ct-badge', start: 'top 88%' } })
+      gsap.fromTo('.ct-head',  { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: .95, ease: 'power3.out', stagger: .09, scrollTrigger: { trigger: '.ct-head', start: 'top 88%' } })
+      gsap.fromTo('.ct-link',  { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: .8, stagger: .1, scrollTrigger: { trigger: '.ct-link', start: 'top 88%' } })
+      gsap.fromTo('.ct-form',  { opacity: 0, x: 36  }, { opacity: 1, x: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.ct-form', start: 'top 88%' } })
+    }, ref)
     return () => ctx.revert()
   }, [])
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const send = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!formRef.current) return
     setStatus('loading')
-
     try {
+      // EmailJS — replace with your own service/template/key if needed
       await emailjs.sendForm(
         'service_33835s5',
         'template_bfkm298',
-        formRef.current!,
+        formRef.current,
         'GjJOuxhCRTwfz37cu'
       )
-      setStatus('success')
-      setFormData({ name: '', email: '', message: '' })
-      setTimeout(() => setStatus('idle'), 5000)
+      setStatus('ok')
+      setForm({ name: '', email: '', message: '' })
+      setTimeout(() => setStatus('idle'), 5500)
     } catch {
-      setStatus('error')
+      setStatus('err')
       setTimeout(() => setStatus('idle'), 4000)
     }
   }
 
-  const inputClass = `
-    w-full px-4 py-3.5 rounded-xl font-body text-sm outline-none transition-all duration-300
-    bg-white/[0.03] border border-white/[0.07]
-    placeholder:text-white/20 text-white/80
-    focus:border-[#7b6ef6]/40 focus:bg-white/[0.05]
-  `
+  const inp = `w-full px-4 py-3.5 rounded-xl font-body text-sm outline-none transition-all duration-200
+    bg-white/[.03] border border-white/[.07] placeholder:text-white/20 text-white/80
+    focus:border-[rgba(200,255,0,0.35)] focus:bg-white/[.05]`
 
   return (
-    <section ref={sectionRef} id="contact" className="relative py-32 md:py-40" style={{ zIndex: 1 }}>
-      <div className="absolute right-0 bottom-0 w-80 h-80 rounded-full opacity-5 blur-3xl pointer-events-none"
-        style={{ background: '#7b6ef6' }} />
-
-      <div className="max-w-6xl mx-auto px-6">
-        {/* Header */}
-        <div className="text-center mb-20">
-          <div className="contact-label mb-6 flex justify-center" style={{ opacity: 0 }}>
-            <span className="tag">Get in Touch</span>
-          </div>
-          <h2 className="contact-heading font-display text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight"
-            style={{ opacity: 0, color: 'var(--primary)' }}>
-            Let's build something<br />
-            <span className="gradient-text">remarkable together.</span>
-          </h2>
-          <p className="contact-heading font-body text-base mt-6 max-w-md mx-auto"
-            style={{ opacity: 0, color: 'rgba(255,255,255,0.4)' }}>
-            Whether you have a project in mind, need a collaborator, or just want to connect —
-            I'm always open to interesting conversations.
+    <section ref={ref} id="contact" className="relative py-28 md:py-36" style={{ zIndex: 1 }}>
+      <div className="absolute right-0 bottom-0 w-80 h-80 rounded-full opacity-[.05] blur-[90px] pointer-events-none" style={{ background: '#c8ff00' }} />
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="ct-badge mb-6" style={{ opacity: 0 }}><span className="tag">Get in Touch</span></div>
+        <div className="text-center mb-16">
+          {["Let's build", 'something real.'].map((l, i) => (
+            <h2 key={i} className={`ct-head font-head text-[clamp(2.8rem,7vw,5.5rem)] leading-[.93] tracking-wide block ${i===1?'volt-text':''}`}
+              style={{ opacity: 0, color: i !== 1 ? 'var(--bright)' : undefined }}>{l}</h2>
+          ))}
+          <p className="ct-head font-body text-sm sm:text-base mt-6 max-w-md mx-auto"
+            style={{ opacity: 0, color: 'rgba(255,255,255,0.38)' }}>
+            Open to senior roles, consulting, and interesting engineering problems.
+            Response time: usually within 24 hours.
           </p>
         </div>
-
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Left - Links */}
-          <div className="space-y-4">
-            {contactLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.href.startsWith('http') ? '_blank' : undefined}
-                rel="noreferrer"
-                className="contact-link flex items-center gap-4 glass glass-hover rounded-2xl p-5 group"
+        <div className="grid lg:grid-cols-2 gap-10 items-start">
+          {/* Links */}
+          <div className="space-y-3">
+            {links.map(lk => (
+              <a key={lk.label} href={lk.href}
+                target={lk.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"
+                className="ct-link flex items-center gap-4 glass glass-hover rounded-2xl p-4 sm:p-5 group"
                 style={{ opacity: 0 }}
-                onMouseEnter={(e) => gsap.to(e.currentTarget, { x: 6, duration: 0.25 })}
-                onMouseLeave={(e) => gsap.to(e.currentTarget, { x: 0, duration: 0.25 })}
-              >
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-                  style={{ background: `${link.color}15`, border: `1px solid ${link.color}30` }}
-                >
-                  <link.icon size={18} style={{ color: link.color }} />
+                onMouseEnter={e => gsap.to(e.currentTarget, { x: 6, duration: .2 })}
+                onMouseLeave={e => gsap.to(e.currentTarget, { x: 0, duration: .2 })}>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg"
+                  style={{ background: `${lk.c}12`, border: `1px solid ${lk.c}28` }}>
+                  {lk.icon}
                 </div>
-                <div>
-                  <p className="font-mono text-xs mb-0.5" style={{ color: 'rgba(255,255,255,0.3)' }}>
-                    {link.label}
-                  </p>
-                  <p className="font-body text-sm" style={{ color: 'rgba(255,255,255,0.7)' }}>
-                    {link.value}
-                  </p>
+                <div className="flex-1 min-w-0">
+                  <p className="font-mono text-[9px] uppercase tracking-widest mb-0.5" style={{ color: 'rgba(255,255,255,0.25)' }}>{lk.label}</p>
+                  <p className="font-body text-sm truncate" style={{ color: 'rgba(255,255,255,0.65)' }}>{lk.val}</p>
                 </div>
-                <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span style={{ color: link.color, fontSize: '14px' }}>↗</span>
-                </div>
+                <span className="opacity-0 group-hover:opacity-100 transition-opacity font-mono text-xs" style={{ color: lk.c }}>↗</span>
               </a>
             ))}
-
-            {/* Availability note */}
-            <div className="contact-link glass rounded-2xl p-5" style={{ opacity: 0 }}>
-              <div className="flex items-center gap-3 mb-2">
+            <div className="ct-link glass rounded-2xl p-4 sm:p-5" style={{ opacity: 0 }}>
+              <div className="flex items-center gap-2.5 mb-1.5">
                 <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                <span className="font-mono text-xs text-green-400">Available for opportunities</span>
+                <span className="font-mono text-xs text-green-400">Available for new roles</span>
               </div>
-              <p className="font-body text-sm" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                Currently open to full-time roles, internships, and freelance projects.
-                Response time: usually within 24 hours.
+              <p className="font-body text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.38)' }}>
+                Actively looking for Senior Engineer / Lead positions.
+                Open to FinTech, HealthTech, and high-scale product companies.
               </p>
             </div>
           </div>
 
-          {/* Right - Form */}
-          <div className="contact-form" style={{ opacity: 0 }}>
-            <div className="glass rounded-2xl p-8">
-              <h3 className="font-display font-bold text-lg mb-6" style={{ color: 'rgba(255,255,255,0.8)' }}>
-                Send a message
-              </h3>
-
-              {status === 'success' ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center justify-center py-12 gap-4"
-                >
-                  <CheckCircle size={48} style={{ color: '#00f5d4' }} />
-                  <p className="font-display font-semibold text-lg" style={{ color: 'rgba(255,255,255,0.8)' }}>
-                    Message sent!
+          {/* Form */}
+          <div className="ct-form glass rounded-2xl p-6 sm:p-8" style={{ opacity: 0 }}>
+            <h3 className="font-body font-bold text-base mb-6" style={{ color: 'rgba(255,255,255,0.75)' }}>Send a direct message</h3>
+            {status === 'ok' ? (
+              <motion.div initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }}
+                className="flex flex-col items-center justify-center py-14 gap-4">
+                <div className="text-5xl">✅</div>
+                <p className="font-body font-semibold text-base" style={{ color: 'rgba(255,255,255,0.8)' }}>Message sent!</p>
+                <p className="font-mono text-xs text-center" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                  I'll get back to you within 24 hours.
+                </p>
+              </motion.div>
+            ) : (
+              <form ref={formRef} onSubmit={send} className="space-y-4">
+                <div>
+                  <label className="font-mono text-[9px] uppercase tracking-widest block mb-2" style={{ color: 'rgba(255,255,255,0.28)' }}>Name</label>
+                  <input name="user_name" type="text" required placeholder="Your name"
+                    value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className={inp} />
+                </div>
+                <div>
+                  <label className="font-mono text-[9px] uppercase tracking-widest block mb-2" style={{ color: 'rgba(255,255,255,0.28)' }}>Email</label>
+                  <input name="user_email" type="email" required placeholder="your@email.com"
+                    value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={inp} />
+                </div>
+                <div>
+                  <label className="font-mono text-[9px] uppercase tracking-widest block mb-2" style={{ color: 'rgba(255,255,255,0.28)' }}>Message</label>
+                  <textarea name="message" required rows={5} placeholder="Tell me about the role or project..."
+                    value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}
+                    className={`${inp} resize-none`} />
+                </div>
+                {status === 'err' && (
+                  <p className="font-mono text-xs" style={{ color: '#fb7185' }}>
+                    Failed to send. Please email me@arvindbhandari.com directly.
                   </p>
-                  <p className="font-body text-sm text-center" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                    Thanks for reaching out. I'll get back to you soon.
-                  </p>
-                </motion.div>
-              ) : (
-                <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label className="font-mono text-xs text-white/30 uppercase tracking-wide block mb-2">
-                      Your Name
-                    </label>
-                    <input
-                      name="user_name"
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="John Doe"
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="font-mono text-xs text-white/30 uppercase tracking-wide block mb-2">
-                      Email Address
-                    </label>
-                    <input
-                      name="user_email"
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="john@example.com"
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="font-mono text-xs text-white/30 uppercase tracking-wide block mb-2">
-                      Message
-                    </label>
-                    <textarea
-                      name="message"
-                      required
-                      rows={5}
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Tell me about your project..."
-                      className={`${inputClass} resize-none`}
-                    />
-                  </div>
-
-                  {status === 'error' && (
-                    <p className="font-mono text-xs text-red-400">
-                      Something went wrong. Please try emailing directly.
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={status === 'loading'}
-                    className="w-full py-4 rounded-xl font-body font-medium text-sm flex items-center justify-center gap-2 transition-all duration-300 relative overflow-hidden group disabled:opacity-60"
-                    style={{ background: 'linear-gradient(135deg, #7b6ef6, #4facfe)', color: 'white' }}
-                    onMouseEnter={(e) => !status && gsap.to(e.currentTarget, { scale: 1.02, duration: 0.2 })}
-                    onMouseLeave={(e) => gsap.to(e.currentTarget, { scale: 1, duration: 0.2 })}
-                  >
-                    <div className="absolute inset-0 shimmer-bg opacity-50" />
-                    <span className="relative flex items-center gap-2">
-                      {status === 'loading' ? (
-                        <Loader2 size={16} className="animate-spin" />
-                      ) : (
-                        <Send size={16} />
-                      )}
-                      {status === 'loading' ? 'Sending...' : 'Send Message'}
-                    </span>
-                  </button>
-                </form>
-              )}
-            </div>
+                )}
+                <button type="submit" disabled={status === 'loading'}
+                  className="w-full py-4 rounded-xl font-body font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 relative overflow-hidden disabled:opacity-60"
+                  style={{ background: 'var(--volt)', color: '#06060a' }}
+                  onMouseEnter={e => gsap.to(e.currentTarget, { scale: 1.02, duration: .15 })}
+                  onMouseLeave={e => gsap.to(e.currentTarget, { scale: 1, duration: .15 })}>
+                  <div className="absolute inset-0 shimmer" />
+                  <span className="relative z-10">{status === 'loading' ? 'Sending…' : 'Send Message →'}</span>
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>

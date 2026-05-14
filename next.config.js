@@ -2,12 +2,14 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: [],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        pathname: '/**',
+      },
+    ],
     formats: ['image/avif', 'image/webp'],
   },
-  compiler: {
-    removeConsole: process.env.NODE_ENV === 'production',
-  },
-};
-
-module.exports = nextConfig;
+}
+module.exports = nextConfig

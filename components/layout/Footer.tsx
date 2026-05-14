@@ -1,130 +1,107 @@
 'use client'
-
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react'
-
 gsap.registerPlugin(ScrollTrigger)
 
-const links = [
-  { label: 'About', href: '#about' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Contact', href: '#contact' },
+const nav = [
+  { l: 'About', h: '#about' }, { l: 'Work', h: '#experience' },
+  { l: 'Projects', h: '#projects' }, { l: 'Stack', h: '#skills' }, { l: 'Contact', h: '#contact' },
 ]
 
 const socials = [
-  { icon: Github, href: 'https://github.com/arvind-14', label: 'GitHub' },
-  { icon: Linkedin, href: 'https://linkedin.com/in/arvind-bhandari', label: 'LinkedIn' },
-  { icon: Mail, href: 'mailto:arvindbhandari123456@gmail.com', label: 'Email' },
+  { l: 'GH', h: 'https://github.com/arvind-14', label: 'GitHub' },
+  { l: 'LI', h: 'https://www.linkedin.com/in/arvind-bhandari14/', label: 'LinkedIn' },
+  { l: 'EM', h: 'mailto:me@arvindbhandari.com', label: 'Email' },
 ]
 
 export function Footer() {
-  const footerRef = useRef<HTMLElement>(null)
-
+  const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.footer-content',
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1, y: 0, duration: 1, ease: 'power3.out',
-          scrollTrigger: { trigger: '.footer-content', start: 'top 95%' },
-        }
-      )
-    }, footerRef)
+      gsap.fromTo('.ft-inner', { opacity: 0, y: 30 }, {
+        opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: '.ft-inner', start: 'top 96%' },
+      })
+    }, ref)
     return () => ctx.revert()
   }, [])
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
-
   return (
-    <footer ref={footerRef} className="relative pt-20 pb-10" style={{ zIndex: 1 }}>
-      {/* Top border */}
-      <div className="h-px w-full mb-16" style={{ background: 'rgba(255,255,255,0.06)' }} />
-
-      <div className="max-w-6xl mx-auto px-6">
-        {/* Big CTA text */}
-        <div className="footer-content text-center mb-16" style={{ opacity: 0 }}>
-          <h2 className="font-display text-[clamp(3rem,8vw,6rem)] font-bold leading-none mb-4">
-            <span className="gradient-text">Let's Work</span>
-            <br />
-            <span style={{ color: 'rgba(255,255,255,0.15)' }}>Together.</span>
-          </h2>
-          <a
-            href="mailto:arvindbhandari123456@gmail.com"
-            className="inline-flex items-center gap-2 mt-6 font-mono text-sm transition-all duration-300"
-            style={{ color: '#7b6ef6' }}
-            onMouseEnter={(e) => gsap.to(e.currentTarget, { y: -2, duration: 0.2 })}
-            onMouseLeave={(e) => gsap.to(e.currentTarget, { y: 0, duration: 0.2 })}
-          >
-            arvindbhandari123456@gmail.com ↗
-          </a>
-        </div>
-
-        {/* Bottom row */}
-        <div className="footer-content flex flex-col md:flex-row items-center justify-between gap-8" style={{ opacity: 0 }}>
-          {/* Logo */}
-          <div>
-            <span className="font-display text-2xl font-bold gradient-text">AB</span>
-            <p className="font-mono text-xs mt-1" style={{ color: 'rgba(255,255,255,0.25)' }}>
-              Full Stack Developer
-            </p>
+    <footer ref={ref} className="relative pt-16 pb-8" style={{ zIndex: 1 }}>
+      <div className="h-px w-full mb-16" style={{ background: 'var(--wire)' }} />
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="ft-inner" style={{ opacity: 0 }}>
+          {/* Big CTA */}
+          <div className="text-center mb-16">
+            <h2 className="font-head text-[clamp(3.5rem,10vw,8rem)] leading-none tracking-wide">
+              <span className="volt-text">LET'S</span>
+              <br />
+              <span style={{ color: 'rgba(255,255,255,0.08)' }}>WORK TOGETHER</span>
+            </h2>
+            <a href="mailto:me@arvindbhandari.com"
+              className="inline-flex items-center gap-2 mt-5 font-mono text-sm transition-all duration-200 group"
+              style={{ color: 'rgba(255,255,255,0.35)' }}
+              onMouseEnter={e => gsap.to(e.currentTarget, { color: '#c8ff00', y: -2, duration: .18 })}
+              onMouseLeave={e => gsap.to(e.currentTarget, { color: 'rgba(255,255,255,0.35)', y: 0, duration: .18 })}>
+              me@arvindbhandari.com
+              <span className="group-hover:translate-x-1 transition-transform duration-200">↗</span>
+            </a>
           </div>
 
-          {/* Nav links */}
-          <div className="flex flex-wrap justify-center gap-6">
-            {links.map((link) => (
-              <button
-                key={link.label}
-                onClick={() => document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' })}
-                className="font-body text-xs transition-colors duration-300 hover:text-white"
-                style={{ color: 'rgba(255,255,255,0.3)' }}
-              >
-                {link.label}
+          {/* Bottom bar */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-8"
+            style={{ borderTop: '1px solid var(--wire)' }}>
+            {/* Logo */}
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ background: 'var(--volt-dim)', border: '1px solid rgba(200,255,0,0.2)' }}>
+                <span className="font-head text-sm volt-text">AB</span>
+              </div>
+              <div>
+                <p className="font-body font-semibold text-sm" style={{ color: 'rgba(255,255,255,0.65)' }}>Arvind Bhandari</p>
+                <p className="font-mono text-[9px]" style={{ color: 'rgba(255,255,255,0.22)' }}>Software Engineer · Delhi</p>
+              </div>
+            </div>
+
+            {/* Nav */}
+            <div className="flex flex-wrap justify-center gap-5">
+              {nav.map(n => (
+                <button key={n.h}
+                  onClick={() => document.querySelector(n.h)?.scrollIntoView({ behavior: 'smooth' })}
+                  className="font-body text-xs transition-colors duration-200 hover:text-white"
+                  style={{ color: 'rgba(255,255,255,0.28)' }}>
+                  {n.l}
+                </button>
+              ))}
+            </div>
+
+            {/* Socials + scroll top */}
+            <div className="flex items-center gap-3">
+              {socials.map(s => (
+                <a key={s.l} href={s.h} target="_blank" rel="noreferrer"
+                  aria-label={s.label}
+                  className="glass glass-hover w-8 h-8 rounded-xl flex items-center justify-center font-mono text-[10px] transition-all duration-200"
+                  style={{ color: 'rgba(255,255,255,0.35)' }}
+                  onMouseEnter={e => gsap.to(e.currentTarget, { y: -2, duration: .18 })}
+                  onMouseLeave={e => gsap.to(e.currentTarget, { y:  0, duration: .18 })}>
+                  {s.l}
+                </a>
+              ))}
+              <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="glass glass-hover w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-200"
+                style={{ color: 'rgba(255,255,255,0.35)' }}
+                onMouseEnter={e => gsap.to(e.currentTarget, { y: -2, duration: .18 })}
+                onMouseLeave={e => gsap.to(e.currentTarget, { y:  0, duration: .18 })}>
+                ↑
               </button>
-            ))}
+            </div>
           </div>
 
-          {/* Socials */}
-          <div className="flex items-center gap-3">
-            {socials.map(({ icon: Icon, href, label }) => (
-              <a
-                key={label}
-                href={href}
-                target={href.startsWith('http') ? '_blank' : undefined}
-                rel="noreferrer"
-                aria-label={label}
-                className="glass glass-hover w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 group"
-                onMouseEnter={(e) => gsap.to(e.currentTarget, { y: -2, duration: 0.2 })}
-                onMouseLeave={(e) => gsap.to(e.currentTarget, { y: 0, duration: 0.2 })}
-              >
-                <Icon size={14} className="text-white/30 group-hover:text-white transition-colors" />
-              </a>
-            ))}
-
-            <button
-              onClick={scrollToTop}
-              className="ml-2 glass glass-hover w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 group"
-              aria-label="Scroll to top"
-              onMouseEnter={(e) => gsap.to(e.currentTarget, { y: -2, duration: 0.2 })}
-              onMouseLeave={(e) => gsap.to(e.currentTarget, { y: 0, duration: 0.2 })}
-            >
-              <ArrowUp size={14} className="text-white/30 group-hover:text-white transition-colors" />
-            </button>
-          </div>
-        </div>
-
-        {/* Copyright */}
-        <div className="footer-content mt-10 pt-6 border-t flex flex-col md:flex-row items-center justify-between gap-4"
-          style={{ opacity: 0, borderColor: 'rgba(255,255,255,0.05)' }}>
-          <p className="font-mono text-xs" style={{ color: 'rgba(255,255,255,0.2)' }}>
-            © {new Date().getFullYear()} Arvind Bhandari. Built from scratch with ♥
-          </p>
-          <p className="font-mono text-xs" style={{ color: 'rgba(255,255,255,0.15)' }}>
-            Next.js · TypeScript · Tailwind · Framer Motion · GSAP
+          {/* Copyright */}
+          <p className="text-center font-mono text-[9px] mt-8" style={{ color: 'rgba(255,255,255,0.15)' }}>
+            © {new Date().getFullYear()} Arvind Bhandari · Built from scratch ·
+            Next.js · TypeScript · GSAP · Framer Motion · Lenis
           </p>
         </div>
       </div>

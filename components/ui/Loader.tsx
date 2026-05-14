@@ -1,103 +1,50 @@
 'use client'
-
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 
 export function Loader() {
-  const loaderRef = useRef<HTMLDivElement>(null)
-  const barRef = useRef<HTMLDivElement>(null)
-  const textRef = useRef<HTMLDivElement>(null)
-  const counterRef = useRef<HTMLSpanElement>(null)
-  const [visible, setVisible] = useState(true)
+  const ref   = useRef<HTMLDivElement>(null)
+  const barRef= useRef<HTMLDivElement>(null)
+  const numRef= useRef<HTMLSpanElement>(null)
+  const [on,setOn] = useState(true)
 
-  useEffect(() => {
-    const loader = loaderRef.current
-    const bar = barRef.current
-    const text = textRef.current
-    const counter = counterRef.current
-    if (!loader || !bar || !text || !counter) return
+  useEffect(()=>{
+    if(!ref.current||!barRef.current) return
+    document.body.style.overflow='hidden'
+    let n=0
+    const iv=setInterval(()=>{
+      n+=Math.floor(Math.random()*9)+2
+      if(n>=100){n=100;clearInterval(iv)}
+      if(numRef.current) numRef.current.textContent=n.toString().padStart(2,'0')
+    },38)
+    const tl=gsap.timeline({onComplete:()=>{setOn(false);document.body.style.overflow=''}})
+    tl.to(barRef.current,{scaleX:1,duration:2.3,ease:'power2.inOut'})
+      .to('.ld-inner',{opacity:0,y:-24,duration:.5,ease:'power2.in'},'-=.3')
+      .to(ref.current,{yPercent:-100,duration:.8,ease:'power4.inOut'})
+    return ()=>clearInterval(iv)
+  },[])
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setVisible(false)
-        document.body.style.overflow = 'auto'
-      },
-    })
-
-    document.body.style.overflow = 'hidden'
-
-    let count = 0
-    const countInterval = setInterval(() => {
-      count += Math.floor(Math.random() * 8) + 2
-      if (count >= 100) {
-        count = 100
-        clearInterval(countInterval)
-      }
-      if (counter) counter.textContent = count.toString()
-    }, 40)
-
-    tl.to(bar, {
-      scaleX: 1,
-      duration: 2.2,
-      ease: 'power2.inOut',
-    })
-      .to(
-        text,
-        {
-          opacity: 0,
-          y: -20,
-          duration: 0.5,
-          ease: 'power2.in',
-        },
-        '-=0.3'
-      )
-      .to(loader, {
-        yPercent: -100,
-        duration: 0.9,
-        ease: 'power4.inOut',
-      })
-
-    return () => {
-      clearInterval(countInterval)
-    }
-  }, [])
-
-  if (!visible) return null
-
+  if(!on) return null
   return (
-    <div
-      ref={loaderRef}
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center"
-      style={{ background: 'var(--void)' }}
-    >
-      <div ref={textRef} className="flex flex-col items-center gap-8">
-        <div className="relative">
-          <p
-            className="font-display text-5xl font-bold tracking-tight"
-            style={{ color: 'var(--primary)' }}
-          >
-            <span className="gradient-text">AB</span>
-          </p>
+    <div ref={ref} className="fixed inset-0 z-[9999] flex items-center justify-center" style={{background:'var(--ink)'}}>
+      <div className="ld-inner flex flex-col items-center gap-6">
+        {/* Brand mark */}
+        <div className="relative w-16 h-16 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full" style={{border:'1px solid rgba(200,255,0,0.2)'}} />
+          <div className="absolute inset-2 rounded-full" style={{border:'1px solid rgba(200,255,0,0.08)'}} />
+          <span className="font-head text-2xl volt-text tracking-wider">AB</span>
         </div>
-        <div className="w-64 h-px bg-white/5 relative overflow-hidden">
-          <div
-            ref={barRef}
-            className="loader-bar absolute inset-0 origin-left"
-            style={{ transform: 'scaleX(0)' }}
-          />
+        {/* bar */}
+        <div className="w-48 h-px" style={{background:'rgba(255,255,255,0.06)',position:'relative',overflow:'hidden'}}>
+          <div ref={barRef} className="loader-bar absolute inset-0 origin-left" style={{transform:'scaleX(0)'}}/>
         </div>
-        <div className="flex items-center gap-3">
-          <span
-            ref={counterRef}
-            className="font-mono text-sm tabular-nums"
-            style={{ color: 'var(--accent)' }}
-          >
-            0
-          </span>
-          <span className="font-mono text-sm text-white/20">/ 100</span>
+        {/* counter */}
+        <div className="flex items-center gap-2" style={{color:'rgba(255,255,255,0.25)'}}>
+          <span ref={numRef} className="font-mono text-sm tabular-nums" style={{color:'#c8ff00'}}>00</span>
+          <span className="font-mono text-xs">/ 100</span>
         </div>
-        <p className="font-mono text-xs uppercase tracking-widest text-white/20">
-          Initializing experience
+        <p className="font-mono text-[10px] uppercase tracking-[.18em]" style={{color:'rgba(255,255,255,0.18)'}}>
+          loading experience
         </p>
       </div>
     </div>

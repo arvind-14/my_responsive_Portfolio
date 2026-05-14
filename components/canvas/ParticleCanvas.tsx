@@ -1,186 +1,211 @@
 'use client'
-
 import { useEffect, useRef } from 'react'
 
 interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  size: number
-  opacity: number
-  targetOpacity: number
-  color: string
+  x: number; y: number
+  vx: number; vy: number
+  ox: number; oy: number   // origin (for drift-home)
+  r: number
+  a: number; ta: number
+  hue: number              // 0=volt, 1=blue, 2=teal, 3=white
+  trail: { x: number; y: number }[]
 }
 
+const HUES = [
+  [200, 255, 0],
+  [59,  130, 246],
+  [45,  212, 191],
+  [200, 200, 240],
+]
+
 export function ParticleCanvas() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    const ctx = canvas.getContext('2d')
+    const cv = ref.current
+    if (!cv) return
+    const ctx = cv.getContext('2d', { alpha: true })
     if (!ctx) return
 
-    let animationId: number
-    let particles: Particle[] = []
-    let mouse = { x: -1000, y: -1000 }
-    let scrollY = 0
+    let raf: number
+    let W = 0, H = 0
+    let ps: Particle[] = []
+    let mx = -9999, my = -9999
+    let clickX = -9999, clickY = -9999, clickPulse = 0
 
-    const colors = ['#7b6ef6', '#4facfe', '#00f5d4', '#ffffff']
+    const COUNT = () => Math.min(220, Math.floor(W * H / 5500))
+
+    const makeParticle = (i: number, total: number): Particle => {
+      const x = Math.random() * W
+      const y = Math.random() * H
+      return {
+        x, y, ox: x, oy: y,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        r: Math.random() * 2.2 + 0.4,
+        a: Math.random() * 0.5 + 0.08,
+        ta: Math.random() * 0.5 + 0.08,
+        hue: Math.floor(Math.random() * 4),
+        trail: [],
+      }
+    }
 
     const resize = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-      initParticles()
+      W = window.innerWidth; H = window.innerHeight
+      cv.width  = W * devicePixelRatio
+      cv.height = H * devicePixelRatio
+      cv.style.width  = W + 'px'
+      cv.style.height = H + 'px'
+      ctx.scale(devicePixelRatio, devicePixelRatio)
+      const n = COUNT()
+      ps = Array.from({ length: n }, (_, i) => makeParticle(i, n))
     }
 
-    const initParticles = () => {
-      particles = []
-      const count = Math.min(120, Math.floor((canvas.width * canvas.height) / 12000))
-
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * 0.3,
-          vy: (Math.random() - 0.5) * 0.3,
-          size: Math.random() * 1.5 + 0.3,
-          opacity: Math.random() * 0.4 + 0.05,
-          targetOpacity: Math.random() * 0.4 + 0.05,
-          color: colors[Math.floor(Math.random() * colors.length)],
-        })
-      }
+    const onMove = (e: MouseEvent) => { mx = e.clientX; my = e.clientY }
+    const onClick = (e: MouseEvent) => {
+      clickX = e.clientX; clickY = e.clientY; clickPulse = 1
+      // Explode nearby particles
+      ps.forEach(p => {
+        const dx = p.x - e.clientX, dy = p.y - e.clientY
+        const d = Math.sqrt(dx * dx + dy * dy)
+        if (d < 120) {
+          const f = (120 - d) / 120 * 8
+          p.vx += (dx / (d + 1)) * f
+          p.vy += (dy / (d + 1)) * f
+        }
+      })
     }
 
-    const onMouseMove = (e: MouseEvent) => {
-      mouse.x = e.clientX
-      mouse.y = e.clientY
-    }
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H)
 
-    const onScroll = () => {
-      scrollY = window.scrollY
-    }
-
-    const drawGrid = () => {
-      const gridSize = 80
-      ctx.strokeStyle = 'rgba(255,255,255,0.015)'
-      ctx.lineWidth = 0.5
-
-      for (let x = 0; x < canvas.width; x += gridSize) {
+      // Click ripple
+      if (clickPulse > 0) {
+        const progress = 1 - clickPulse
+        const radius = progress * 160
         ctx.beginPath()
-        ctx.moveTo(x, 0)
-        ctx.lineTo(x, canvas.height)
+        ctx.arc(clickX, clickY, radius, 0, Math.PI * 2)
+        ctx.strokeStyle = `rgba(200,255,0,${clickPulse * 0.4})`
+        ctx.lineWidth = 1.5
         ctx.stroke()
+        clickPulse -= 0.03
+        if (clickPulse < 0) clickPulse = 0
       }
-      for (let y = 0; y < canvas.height; y += gridSize) {
-        ctx.beginPath()
-        ctx.moveTo(0, y)
-        ctx.lineTo(canvas.width, y)
-        ctx.stroke()
-      }
-    }
 
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ps.forEach((p, i) => {
+        const dx = mx - p.x, dy = my - p.y
+        const d = Math.sqrt(dx * dx + dy * dy)
+        const PULL_RADIUS = 200
 
-      drawGrid()
-
-      particles.forEach((p, i) => {
-        // Mouse interaction
-        const dx = mouse.x - p.x
-        const dy = mouse.y - p.y
-        const dist = Math.sqrt(dx * dx + dy * dy)
-        const maxDist = 180
-
-        if (dist < maxDist) {
-          const force = (maxDist - dist) / maxDist
-          p.vx -= (dx / dist) * force * 0.08
-          p.vy -= (dy / dist) * force * 0.08
-          p.targetOpacity = Math.min(0.9, p.targetOpacity + force * 0.3)
+        if (d < PULL_RADIUS) {
+          // Attract toward cursor with nice magnetic feel
+          const force = ((PULL_RADIUS - d) / PULL_RADIUS) ** 2 * 0.12
+          p.vx += (dx / (d + 1)) * force
+          p.vy += (dy / (d + 1)) * force
+          p.ta = Math.min(0.95, 0.1 + (1 - d / PULL_RADIUS) * 0.85)
         } else {
-          p.targetOpacity = Math.random() * 0.3 + 0.05
+          p.ta = 0.12 + Math.random() * 0.12
         }
 
-        p.opacity += (p.targetOpacity - p.opacity) * 0.05
+        // Lerp opacity
+        p.a += (p.ta - p.a) * 0.06
 
-        // Velocity damping
-        p.vx *= 0.97
-        p.vy *= 0.97
+        // Damping + noise
+        p.vx *= 0.965
+        p.vy *= 0.965
+        p.vx += (Math.random() - 0.5) * 0.025
+        p.vy += (Math.random() - 0.5) * 0.025
 
-        // Subtle drift
-        p.vx += (Math.random() - 0.5) * 0.02
-        p.vy += (Math.random() - 0.5) * 0.02
+        // Clamp speed
+        const spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
+        if (spd > 5) { p.vx = p.vx / spd * 5; p.vy = p.vy / spd * 5 }
 
-        // Clamp velocity
-        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
-        if (speed > 1.5) {
-          p.vx = (p.vx / speed) * 1.5
-          p.vy = (p.vy / speed) * 1.5
+        p.x += p.vx; p.y += p.vy
+
+        // Wrap
+        if (p.x < -10) p.x = W + 10
+        if (p.x > W + 10) p.x = -10
+        if (p.y < -10) p.y = H + 10
+        if (p.y > H + 10) p.y = -10
+
+        // Trail when moving fast
+        if (spd > 1.5) {
+          p.trail.push({ x: p.x, y: p.y })
+          if (p.trail.length > 6) p.trail.shift()
+        } else {
+          p.trail = []
         }
 
-        p.x += p.vx
-        p.y += p.vy
+        const [r, g, b] = HUES[p.hue]
 
-        // Wrap around
-        if (p.x < 0) p.x = canvas.width
-        if (p.x > canvas.width) p.x = 0
-        if (p.y < 0) p.y = canvas.height
-        if (p.y > canvas.height) p.y = 0
+        // Draw trail
+        if (p.trail.length > 1) {
+          for (let t = 1; t < p.trail.length; t++) {
+            const alpha = (t / p.trail.length) * p.a * 0.4
+            ctx.beginPath()
+            ctx.moveTo(p.trail[t - 1].x, p.trail[t - 1].y)
+            ctx.lineTo(p.trail[t].x, p.trail[t].y)
+            ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`
+            ctx.lineWidth = p.r * 0.6
+            ctx.stroke()
+          }
+        }
 
-        // Draw connections
-        particles.slice(i + 1).forEach((p2) => {
-          const dx2 = p2.x - p.x
-          const dy2 = p2.y - p.y
-          const d = Math.sqrt(dx2 * dx2 + dy2 * dy2)
-          if (d < 100) {
-            const alpha = (1 - d / 100) * 0.08
-            ctx.strokeStyle = `rgba(123, 110, 246, ${alpha})`
-            ctx.lineWidth = 0.5
+        // Connection lines
+        for (let j = i + 1; j < ps.length; j++) {
+          const p2 = ps[j]
+          const dx2 = p2.x - p.x, dy2 = p2.y - p.y
+          const dist = Math.sqrt(dx2 * dx2 + dy2 * dy2)
+          if (dist < 110) {
+            const alpha = (1 - dist / 110) * 0.1 * Math.min(p.a, p2.a)
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
             ctx.lineTo(p2.x, p2.y)
+            ctx.strokeStyle = `rgba(200,255,0,${alpha})`
+            ctx.lineWidth = 0.4
             ctx.stroke()
           }
-        })
-
-        // Draw particle
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
-        ctx.fillStyle = p.color.replace(')', `, ${p.opacity})`).replace('rgb', 'rgba').replace('#', 'rgba(').replace('rgba(7b6ef6', 'rgba(123,110,246').replace('rgba(4facfe', 'rgba(79,172,254').replace('rgba(00f5d4', 'rgba(0,245,212').replace('rgba(ffffff', 'rgba(255,255,255')
-
-        // Fix color parsing
-        const hexToRgba = (hex: string, alpha: number) => {
-          const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-          if (!result) return `rgba(255,255,255,${alpha})`
-          return `rgba(${parseInt(result[1], 16)},${parseInt(result[2], 16)},${parseInt(result[3], 16)},${alpha})`
         }
 
-        ctx.fillStyle = hexToRgba(p.color, p.opacity)
+        // Glow when near cursor
+        if (d < PULL_RADIUS * 0.5) {
+          const glowA = (1 - d / (PULL_RADIUS * 0.5)) * 0.6
+          const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5)
+          grd.addColorStop(0, `rgba(${r},${g},${b},${glowA})`)
+          grd.addColorStop(1, `rgba(${r},${g},${b},0)`)
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2)
+          ctx.fillStyle = grd
+          ctx.fill()
+        }
+
+        // Core dot
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(${r},${g},${b},${p.a})`
         ctx.fill()
       })
 
-      animationId = requestAnimationFrame(animate)
+      raf = requestAnimationFrame(draw)
     }
 
     resize()
-    window.addEventListener('resize', resize)
-    window.addEventListener('mousemove', onMouseMove)
-    window.addEventListener('scroll', onScroll)
-    animate()
+    window.addEventListener('resize',  resize, { passive: true })
+    window.addEventListener('mousemove', onMove, { passive: true })
+    window.addEventListener('click', onClick)
+    draw()
 
     return () => {
-      cancelAnimationFrame(animationId)
-      window.removeEventListener('resize', resize)
-      window.removeEventListener('mousemove', onMouseMove)
-      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize',  resize)
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('click', onClick)
     }
   }, [])
 
   return (
     <canvas
-      ref={canvasRef}
+      ref={ref}
       className="fixed inset-0 pointer-events-none"
       style={{ zIndex: 0 }}
     />
